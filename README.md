@@ -17,7 +17,9 @@ No requiere backend: todos los datos son ficticios (`src/models`) y las interacc
 
 ## Cómo ejecutar el proyecto
 
-Requisitos: Node.js 18 o superior.
+Requisitos: [Node.js](https://nodejs.org) 18 o superior (recomendado: versión LTS) y, opcionalmente, [VS Code](https://code.visualstudio.com).
+
+En VS Code usa **File → Open Folder** y elige la carpeta que contiene `package.json` (no una carpeta superior ni un workspace sin título). Luego abre la terminal integrada (`Ctrl + ñ`) y ejecuta:
 
 ```bash
 # 1. Instalar dependencias
@@ -30,28 +32,38 @@ npm run dev
 # http://localhost:5173
 ```
 
-Para generar la build de producción:
+Los cambios se actualizan solos al guardar (`Ctrl + S`). Para detener el servidor, pulsa `Ctrl + C`.
 
-```bash
-npm run build
-npm run preview
-```
+Otros comandos disponibles:
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo con recarga automática |
+| `npm run build` | Genera la versión de producción en `dist/` |
+| `npm run preview` | Sirve la build de producción localmente |
+| `npm run lint` | Revisa el código con oxlint |
 
 ## Despliegue en GitHub Pages
 
-El proyecto ya está configurado: usa `HashRouter` (rutas tipo `#/servicios`, sin 404 al recargar) y `base: './'` en Vite, por lo que funciona con cualquier nombre de repositorio. El workflow `.github/workflows/deploy.yml` compila y publica automáticamente.
+El proyecto ya está configurado para publicarse en GitHub Pages:
 
-1. Crea un repositorio en GitHub y sube el código a la rama `main`:
-   ```bash
-   git init
-   git add .
-   git commit -m "Campus Servicios"
-   git branch -M main
-   git remote add origin https://github.com/TU_USUARIO/TU_REPO.git
-   git push -u origin main
-   ```
+- Usa `HashRouter` (rutas tipo `#/servicios`), por lo que recargar la página no genera errores 404.
+- `base: './'` en `vite.config.js` hace que funcione con cualquier nombre de repositorio.
+- El workflow `.github/workflows/deploy.yml` instala dependencias, compila con Vite y publica la carpeta `dist/`. GitHub Pages no puede servir el código React directamente, por eso la compilación es necesaria.
+
+**Pasos**
+
+1. Sube el proyecto **descomprimido** (no el `.zip`) a la rama `main` de tu repositorio. Asegúrate de incluir `.github/workflows/deploy.yml`; al ser una carpeta oculta, a veces no se sube al arrastrar archivos en la web de GitHub.
 2. En GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. Cada `push` a `main` (o ejecutar el workflow manualmente desde la pestaña **Actions**) publica el sitio en `https://TU_USUARIO.github.io/TU_REPO/`.
+
+Para subir cambios desde tu PC con Git:
+
+```bash
+git add .
+git commit -m "Descripción del cambio"
+git push
+```
 
 ## Funcionalidades incluidas
 
@@ -65,6 +77,10 @@ El proyecto ya está configurado: usa `HashRouter` (rutas tipo `#/servicios`, si
 - Navegación responsive con menú móvil (hamburguesa)
 - Página "Cómo funciona" con el modelo de negocio propuesto (comisión, destacados, publicación premium)
 - Página "Nosotros" con el contexto académico del proyecto
+
+## Identidad visual
+
+El logo está en `src/assets/logo.png` (PNG con fondo transparente) y se usa en el header y el footer. El favicon es `public/favicon.png`. Para cambiarlos, reemplaza esos archivos conservando el nombre.
 
 ## Paleta de colores
 
@@ -98,8 +114,24 @@ src/
 │   ├── components/  Header, Hero, ServiceCard, modales, etc.
 │   ├── pages/       Home, Services, Categories, ServiceDetail, ...
 │   └── icons.js     traduce nombres de icono del modelo a componentes
-├── App.jsx          rutas
+├── assets/          logo.png e imágenes
+├── App.jsx          rutas (HashRouter)
+├── index.css        estilos base + Tailwind
 └── main.jsx         punto de entrada
+
+public/              favicon.png y otros archivos estáticos
+.github/workflows/   deploy.yml (despliegue automático)
 ```
 
 Flujo: la **vista** muestra datos y delega los eventos al **controlador**, que consulta/actualiza el **modelo**.
+
+## ¿Dónde modificar cada cosa?
+
+| Quieres cambiar | Archivo |
+|---|---|
+| Textos y diseño de una pantalla | `src/views/pages/` |
+| Header, footer, tarjetas, modales | `src/views/components/` |
+| Servicios, proveedores, categorías | `src/models/` |
+| Colores y tipografía | `tailwind.config.js` |
+| Logo y favicon | `src/assets/logo.png`, `public/favicon.png` |
+| Rutas de la aplicación | `src/App.jsx` |
